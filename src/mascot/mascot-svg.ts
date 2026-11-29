@@ -118,6 +118,18 @@ export function buildMascotHTML(): string {
         <rect x="28" y="50" width="64" height="42" rx="15"/>
       </clipPath>
 
+      <!-- Knit fabric texture (hoodie) -->
+      <pattern id="bot-knit" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+        <path d="M0 1h4M0 3h4" stroke="#0e2a55" stroke-width=".35" opacity=".12"/>
+        <path d="M1 0v4M3 0v4" stroke="#cfe6ff" stroke-width=".25" opacity=".07"/>
+      </pattern>
+      <!-- Eye iris: brighter center, deeper edge -->
+      <radialGradient id="bot-eye-iris" cx="45%" cy="40%" r="70%">
+        <stop offset="0%" stop-color="#e2f5ff"/>
+        <stop offset="45%" stop-color="#79c5ff"/>
+        <stop offset="100%" stop-color="#3a8fe0"/>
+      </radialGradient>
+
       <!-- Eye glow filter -->
       <filter id="bot-eye-glow" x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="0.6" result="blur"/>
@@ -193,9 +205,13 @@ export function buildMascotHTML(): string {
     </g>
 
     <!-- ═══ BODY ═══ -->
-    <g id="bot-body" filter="url(#bot-shadow)">
+    <g id="bot-body">
       <!-- Main body -->
       <rect x="28" y="88" width="64" height="62" rx="18" fill="url(#bot-hoodie-grad)" stroke="#234b7c" stroke-width="1.5"/>
+      <!-- Knit texture, hem band and fabric folds -->
+      <rect x="28" y="88" width="64" height="62" rx="18" fill="url(#bot-knit)"/>
+      <rect x="30" y="144" width="60" height="6" rx="3" fill="#1d4278" opacity=".35"/>
+      <path d="M34 140c6 3 12 4 18 4M86 140c-6 3-12 4-18 4" stroke="#12315e" stroke-width="1.2" opacity=".2" fill="none" stroke-linecap="round"/>
       <!-- Subtle body highlight (rim light) -->
       <rect x="28" y="88" width="64" height="12" rx="10" fill="url(#bot-hoodie-highlight)"/>
       <!-- Right-side rim light: keeps the key light consistent with the face -->
@@ -228,6 +244,8 @@ export function buildMascotHTML(): string {
       <!-- ID badge on chest -->
       <rect x="50" y="104" width="20" height="14" rx="3" fill="#fff" stroke="#9eb8cc" stroke-width=".7"/>
       <text x="60" y="114" text-anchor="middle" font-size="5.5" font-weight="700" font-family="'Space Grotesk', sans-serif" fill="#3569aa">JB</text>
+      <circle id="bot-core-led" cx="60" cy="123" r="1.8" fill="#4dabff"/>
+      <circle class="bot-core-ring" cx="60" cy="123" r="3.2" fill="none" stroke="#4dabff" stroke-width=".6"/>
       <!-- Subtle fabric texture lines -->
       <path d="M29 110 Q24 120 29 130" stroke="#a8d4f5" stroke-width="1.2" fill="none" opacity=".45" stroke-linecap="round"/>
       <path d="M91 110 Q96 120 91 130" stroke="#a8d4f5" stroke-width="1.2" fill="none" opacity=".45" stroke-linecap="round"/>
@@ -243,6 +261,7 @@ export function buildMascotHTML(): string {
         <!-- Upper arm sleeve -->
         <path d="M 36 100 Q 16 108 14 128" stroke="#234b7c" stroke-width="19" fill="none" stroke-linecap="round"/>
         <path d="M 36 100 Q 16 108 14 128" stroke="url(#bot-hoodie-grad)" stroke-width="15" fill="none" stroke-linecap="round"/>
+        <path d="M 36 100 Q 16 108 14 128" stroke="url(#bot-knit)" stroke-width="15" fill="none" stroke-linecap="round"/>
         <!-- Elbow joint -->
         <ellipse cx="19" cy="118" rx="7" ry="5" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
         <circle cx="17" cy="116" r="1.5" fill="#e7f4ff" opacity=".8"/>
@@ -262,6 +281,7 @@ export function buildMascotHTML(): string {
       <g id="bot-arm-right" style="transform-origin: 90px 100px;">
         <path d="M 84 100 Q 104 108 106 128" stroke="#234b7c" stroke-width="19" fill="none" stroke-linecap="round"/>
         <path d="M 84 100 Q 104 108 106 128" stroke="url(#bot-hoodie-grad)" stroke-width="15" fill="none" stroke-linecap="round"/>
+        <path d="M 84 100 Q 104 108 106 128" stroke="url(#bot-knit)" stroke-width="15" fill="none" stroke-linecap="round"/>
         <ellipse cx="101" cy="118" rx="7" ry="5" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
         <circle cx="103" cy="116" r="1.5" fill="#e7f4ff" opacity=".8"/>
         <path d="M 98 120 Q 106 130 110 140" stroke="url(#bot-metal-grad)" stroke-width="14" fill="none" stroke-linecap="round"/>
@@ -275,6 +295,7 @@ export function buildMascotHTML(): string {
     </g>
 
     <!-- ═══ NECK ═══ -->
+    <ellipse cx="60" cy="93" rx="22" ry="5" fill="#081a38" opacity=".28"/>
     <rect x="48" y="80" width="24" height="14" rx="7" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
     <ellipse cx="60" cy="87" rx="8" ry="3" fill="url(#bot-metal-highlight)"/>
 
@@ -284,6 +305,7 @@ export function buildMascotHTML(): string {
       <!-- Hoodie hood -->
       <path d="M 22 68 Q 20 38 60 34 Q 100 38 98 68 Q 92 56 60 54 Q 28 56 22 68 Z"
             fill="url(#bot-hoodie-grad)"/>
+      <path d="M 22 68 Q 20 38 60 34 Q 100 38 98 68 Q 92 56 60 54 Q 28 56 22 68 Z" fill="url(#bot-knit)"/>
       <!-- Hood inner shadow/depth -->
       <path d="M 28 68 Q 27 46 60 44 Q 93 46 92 68 Q 85 58 60 56 Q 35 58 28 68 Z"
             fill="#3a78d4" opacity="0.5"/>
@@ -305,7 +327,7 @@ export function buildMascotHTML(): string {
         <circle cx="20" cy="46.5" r="2.5" fill="#58b7f2" stroke="#d8f2ff" stroke-width=".8"/>
         <circle cx="20" cy="46.5" r="0.9" fill="#fff" opacity=".9"/>
         <!-- Status indicator -->
-        <circle cx="26" cy="38" r="1.5" fill="#ff4d4d" opacity=".3"/>
+        <circle class="bot-led-a" cx="26" cy="38" r="1.5" fill="#ff4d4d"/>
       </g>
       <g id="bot-ear-right">
         <rect x="90" y="34" width="20" height="25" rx="8" fill="url(#bot-hoodie-grad)" stroke="#274b70" stroke-width="1.4"/>
@@ -313,7 +335,7 @@ export function buildMascotHTML(): string {
         <circle cx="100" cy="46.5" r="4" fill="none" stroke="#3a7bd5" stroke-width="1.5" opacity=".7"/>
         <circle cx="100" cy="46.5" r="2.5" fill="#58b7f2" stroke="#d8f2ff" stroke-width=".8"/>
         <circle cx="100" cy="46.5" r="0.9" fill="#fff" opacity=".9"/>
-        <circle cx="106" cy="38" r="1.5" fill="#4dff4d" opacity=".3"/>
+        <circle class="bot-led-b" cx="106" cy="38" r="1.5" fill="#4dff4d"/>
       </g>
 
       <!-- Sound waves near right ear (active during listening) -->
@@ -349,7 +371,7 @@ export function buildMascotHTML(): string {
           <!-- Glow layer -->
           <rect x="35" y="62" width="20" height="12" rx="4" fill="#4dabff" opacity="0.9"/>
           <!-- Core -->
-          <rect x="37" y="64" width="16" height="8" rx="3" fill="#79c5ff"/>
+          <rect x="37" y="64" width="16" height="8" rx="3" fill="url(#bot-eye-iris)"/>
           <!-- Pupil (dark center for depth) -->
           <rect x="41" y="66" width="8" height="4" rx="2" fill="#081426" opacity=".7"/>
           <!-- Eye shine / catch light -->
@@ -360,7 +382,7 @@ export function buildMascotHTML(): string {
         <g id="bot-eye-right">
           <rect x="64" y="61" width="22" height="14" rx="5" fill="#0a1a2e"/>
           <rect x="65" y="62" width="20" height="12" rx="4" fill="#4dabff" opacity="0.9"/>
-          <rect x="67" y="64" width="16" height="8" rx="3" fill="#79c5ff"/>
+          <rect x="67" y="64" width="16" height="8" rx="3" fill="url(#bot-eye-iris)"/>
           <rect x="71" y="66" width="8" height="4" rx="2" fill="#081426" opacity=".7"/>
           <rect x="68" y="65" width="4" height="2" rx="1" fill="white" opacity="0.7"/>
           <circle cx="78" cy="69" r="1.2" fill="white" opacity="0.4"/>
@@ -379,6 +401,10 @@ export function buildMascotHTML(): string {
         <rect id="bot-teeth" x="53" y="84" width="14" height="5" rx="1"
               fill="url(#bot-metal-grad)" opacity="0"/>
       </g>
+
+      <!-- Cheek LEDs (warm up when talking / reacting) -->
+      <ellipse class="bot-blush" cx="38" cy="81" rx="4.5" ry="2" fill="#ff9ec4"/>
+      <ellipse class="bot-blush" cx="82" cy="81" rx="4.5" ry="2" fill="#ff9ec4"/>
 
       <!-- Visor bottom glow line -->
       <line x1="34" y1="90" x2="86" y2="90" stroke="#4dabff" stroke-width="0.5" opacity="0.3"/>

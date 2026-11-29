@@ -7,7 +7,7 @@ import './mascot.css';
 import { buildMascotHTML } from './mascot-svg';
 import { MascotAnimator } from './mascot-anims';
 import { startVoiceChat, finishVoiceChat, stopVoiceChat, type VoiceState } from './mascot-ai';
-import { unlockSpeech, isRobotSpeaking } from './robot-voice';
+import { unlockSpeech, isRobotSpeaking, primeSpeechVoices } from './robot-voice';
 
 const TAP_QUOTES: string[] = [
   'Hey, take care of yourself!',
@@ -33,7 +33,8 @@ const IDLE_QUOTES: string[] = [
 
 // ── Movement system ──────────────────────────────────────────────
 const WALK_SPEED_PX_PER_SECOND = 34;
-const BOT_WIDTH_PX = 130;
+/** Fallback only — the real width comes from the rendered wrapper. */
+const BOT_WIDTH_PX = 176;
 const EDGE_MARGIN = 20;
 
 export function initMascot(): void {
@@ -92,10 +93,21 @@ export function initMascot(): void {
   function updateBubbleShift(): void {
     const rect = wrapEl.getBoundingClientRect();
     const mid = rect.left + rect.width / 2;
-    const half = 134; // half of the chat panel width + a small gutter
-    const min = half + 8;
-    const max = window.innerWidth - half - 8;
-    const clamped = max > min ? Math.min(max, Math.max(min, mid)) : mid;
+    // Measure the widest anchored element instead of hardcoding a width, so the
+    // panel can grow (bigger fonts) without sliding off the screen.
+    const widest = Math.max(
+      chatEl?.offsetWidth ?? 0,
+      bubble.offsetWidth || 0,
+      rect.width,
+    );
+    const half = widest / 2 + 6;
+    const min = half + 10;
+    const max = window.innerWidth - half - 10;
+    // When the panel is about as wide as the screen there is no room to nudge
+    // it: centre it on the viewport instead of leaving it hanging off-screen.
+    const clamped = max >= min
+      ? Math.min(max, Math.max(min, mid))
+      : window.innerWidth / 2;
     wrapEl.style.setProperty('--bubble-shift', `${(clamped - mid).toFixed(1)}px`);
   }
 
@@ -230,6 +242,7 @@ export function initMascot(): void {
 
   // ── Voice-chat bubble log ─────────────────────────────────────
   let chatHideTimer: ReturnType<typeof setTimeout> | null = null;
+  let chatDeadline = 0;
   let typingEl: HTMLElement | null = null;
 
   function openChat(): void {
@@ -237,17 +250,24 @@ export function initMascot(): void {
     if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = null; }
     bubble.classList.remove('visible');
     if (chatHideTimer) { clearTimeout(chatHideTimer); chatHideTimer = null; }
+    chatDeadline = 0;
     chatLog.innerHTML = '';
     typingEl = null;
     chatEl.classList.add('visible');
   }
 
-  function closeChatSoon(delay = 9000): void {
+  function closeChatSoon(delay = 14000): void {
     if (!chatEl) return;
+    // Never shorten an already-running countdown: the TTS finishing used to
+    // reset a long reply's timer to 9s, so the answer vanished too early.
+    const deadline = Date.now() + delay;
+    if (chatHideTimer && chatDeadline >= deadline) return;
     if (chatHideTimer) clearTimeout(chatHideTimer);
+    chatDeadline = deadline;
     chatHideTimer = setTimeout(() => {
       chatEl?.classList.remove('visible');
       chatHideTimer = null;
+      chatDeadline = 0;
     }, delay);
   }
 
@@ -406,7 +426,7 @@ export function initMascot(): void {
         if (!alive()) return;
         chatTyping(false);
         chatPush('bot', text);
-        closeChatSoon(Math.max(9000, text.length * 80));
+        closeChatSoon(Math.max(16000, text.length * 110));
       },
       onError: (msg) => {
         if (!alive()) return;
@@ -525,6 +545,8 @@ export function initMascot(): void {
   observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   // ── Start ─────────────────────────────────────────────────────
+  // Warm up the voice list early so the first reply uses the good voice.
+  primeSpeechVoices();
   updateBubbleShift();
   hintHideTimer = setTimeout(() => { hintEl.classList.add('hidden'); }, 6000);
 

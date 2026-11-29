@@ -98,6 +98,7 @@ export function unlockSpeech(): void {
   if (!synth) return;
 
   getAudioContext();
+  preferPlaybackOutput();
   try { synth.getVoices(); } catch { /* ignore */ }
 
   if (!speechUnlocked) {
@@ -116,15 +117,66 @@ export function unlockSpeech(): void {
 function pickNaturalVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
   const english = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
   const pool = english.length ? english : voices;
+  if (!pool.length) return undefined;
+
+  // Known-good voices first. These are the ones that actually sound like a
+  // person on each platform; everything else is a fallback.
+  const PREFERRED: Array<[RegExp, number]> = [
+    [/google (us|uk) english/i, 16],
+    [/microsoft (aria|jenny|guy|emma|brian|ava|andrew|sonia|ryan|libby).*(online|natural)/i, 16],
+    [/natural|neural|premium|enhanced/i, 13],
+    [/siri/i, 12],
+    [/google/i, 9],
+    [/samantha|karen|moira|tessa|serena|allison|susan|zoe|ava|aria|jenny|daniel|alex/i, 6],
+  ];
+
+  // Novelty / low-fidelity engines that are hard to understand.
+  const AVOID =
+    /(espeak|pico|compact|eloquence|zarvox|albert|bahh|bells|bubbles|cellos|fred|jester|organ|superstar|trinoids|whisper|wobble|deranged|hysterical|good news|bad news|novelty)/i;
+
   const score = (v: SpeechSynthesisVoice): number => {
     const name = v.name.toLowerCase();
     let s = 0;
-    if (/natural|neural|premium|enhanced|siri|google/i.test(name)) s += 10;
-    if (/samantha|alex|ava|daniel|david|george|guy|mark|zira|aria|jenny/i.test(name)) s += 6;
-    if (v.localService) s += 2;
+    for (const [re, bonus] of PREFERRED) {
+      if (re.test(name)) { s += bonus; break; }
+    }
+    if (AVOID.test(name)) s -= 50;
+    if (/^en[-_]us$/i.test(v.lang)) s += 3;
+    if (!v.localService) s += 2;   // network voices are usually the clear ones
+    if (v.default) s += 1;
     return s;
   };
-  return [...pool].sort((a, b) => score(b) - score(a))[0];
+
+  const ranked = [...pool].sort((a, b) => score(b) - score(a));
+  const best = ranked[0];
+  // If every English voice is a novelty engine, let the platform default speak
+  // instead of picking something unintelligible.
+  return best && score(best) > 0 ? best : undefined;
+}
+
+/**
+ * Some browsers only expose voices after a `voiceschanged` event. Warm the list
+ * up at page load so the very first reply does not fall back to the default,
+ * often robotic, system voice.
+ */
+export function primeSpeechVoices(): void {
+  if (typeof window === 'undefined' || !window.speechSynthesis) return;
+  const synth = window.speechSynthesis;
+  try { synth.getVoices(); } catch { /* ignore */ }
+  try {
+    synth.addEventListener('voiceschanged', () => { try { synth.getVoices(); } catch { /* ignore */ } });
+  } catch { /* ignore */ }
+}
+
+/**
+ * iOS keeps the audio session in record mode after the mic closes, which routes
+ * speech to the earpiece (muffled and quiet). Asking for "playback" puts the
+ * reply on the loudspeaker at full volume.
+ */
+function preferPlaybackOutput(): void {
+  const session = (navigator as unknown as { audioSession?: { type?: string } }).audioSession;
+  if (!session) return;
+  try { session.type = 'playback'; } catch { /* not supported */ }
 }
 
 /** Voices can arrive asynchronously on first load; wait briefly if needed. */
@@ -163,10 +215,15 @@ export function speakRobot(text: string, callbacks: RobotSpeakCallbacks = {}): v
       callbacks.onEnd?.();
       return;
     }
-    // Cancel any previous reply, then speak at once — no timer between
-    // cancel() and speak(), which can pause the queue on iOS.
-    try { synth.cancel(); } catch { /* ignore */ }
+    // Cancel only when a reply is still queued. Calling cancel() right before
+    // speak() makes Chrome swallow the first syllable, which is exactly the
+    // "unclear voice" symptom.
+    const busy = synth.speaking || synth.pending;
+    if (busy) {
+      try { synth.cancel(); } catch { /* ignore */ }
+    }
     try { synth.resume(); } catch { /* ignore */ }
+    preferPlaybackOutput();
 
     const utter = new SpeechSynthesisUtterance(text);
     const voice = pickNaturalVoice(voices);
@@ -175,8 +232,8 @@ export function speakRobot(text: string, callbacks: RobotSpeakCallbacks = {}): v
       try { utter.voice = voice; } catch { /* use lang fallback below */ }
     }
     utter.lang = voice?.lang ?? 'en-US';
-    utter.pitch = 1;     // natural, not mechanical
-    utter.rate = 1;      // natural pace
+    utter.pitch = 1;      // natural, not mechanical
+    utter.rate = 0.95;    // a touch slower than default: easier to follow
     utter.volume = 1;
 
     let finished = false;
@@ -215,13 +272,19 @@ export function speakRobot(text: string, callbacks: RobotSpeakCallbacks = {}): v
     utter.onerror = finish;
 
     activeUtterance = utter;
-    try {
-      synth.speak(utter);
-    } catch {
-      finish();
-      return;
-    }
-    armWatchdog();
+    const start = () => {
+      if (finished || generation !== speechGeneration) { finish(); return; }
+      try {
+        synth.speak(utter);
+      } catch {
+        finish();
+        return;
+      }
+      armWatchdog();
+    };
+    // Give a cancelled utterance a beat to clear so the opening word is intact.
+    if (busy) setTimeout(start, 80);
+    else start();
   }).catch(() => {
     if (generation === speechGeneration) callbacks.onEnd?.();
   });

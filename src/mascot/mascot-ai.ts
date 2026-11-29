@@ -242,10 +242,14 @@ function canRecordAudio(): boolean {
 /** Speak a reply and guarantee the UI returns to idle even if TTS fails. */
 function speakReply(text: string, onStateChange: (state: VoiceState) => void): void {
   void import('./robot-voice').then((m) => {
-    m.playEarcon('done');
+    // The "done" chirp plays AFTER the sentence: playing it first used to
+    // overlap (and muddy) the opening word of the reply.
     m.speakRobot(text, {
       onStart: () => onStateChange('talking'),
-      onEnd: () => onStateChange('idle'),
+      onEnd: () => {
+        m.playEarcon('done');
+        onStateChange('idle');
+      },
     });
   }).catch(() => onStateChange('idle'));
 }
