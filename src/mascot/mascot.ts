@@ -215,6 +215,8 @@ export function initMascot(): void {
   let idleBubbleTimer: ReturnType<typeof setTimeout> | null = null;
   let idleBubbleStart: ReturnType<typeof setTimeout> | null = null;
   let mouthSyncTimer: ReturnType<typeof setInterval> | null = null;
+  // Visual-only adapter for the "message received" bounce.
+  let messagePopTimer: ReturnType<typeof setTimeout> | null = null;
 
   function showBubble(text: string, durationMs = 4500, isAI = false): void {
     if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = null; }
@@ -427,6 +429,16 @@ export function initMascot(): void {
         chatTyping(false);
         chatPush('bot', text);
         closeChatSoon(Math.max(16000, text.length * 110));
+        // Visual adapter only: bounce the head when a reply lands. AI/chat
+        // behaviour is untouched.
+        wrapEl.classList.remove('message-pop');
+        void wrapEl.offsetWidth; // restart the CSS animation cleanly
+        wrapEl.classList.add('message-pop');
+        if (messagePopTimer) clearTimeout(messagePopTimer);
+        messagePopTimer = setTimeout(() => {
+          wrapEl.classList.remove('message-pop');
+          messagePopTimer = null;
+        }, 520);
       },
       onError: (msg) => {
         if (!alive()) return;
@@ -437,7 +449,9 @@ export function initMascot(): void {
         chatPush('bot', msg);
         closeChatSoon(6000);
         voiceUI.classList.remove('visible');
-        maybeResumeWalk();
+        // Visual adapter: show the error expression, then resume as before.
+        walking = false;
+        animator.setState('error', () => maybeResumeWalk());
       },
     });
   }
@@ -578,6 +592,7 @@ export function initMascot(): void {
     if (idleBubbleStart) clearTimeout(idleBubbleStart);
     if (chatHideTimer) clearTimeout(chatHideTimer);
     if (mouthSyncTimer) clearInterval(mouthSyncTimer);
+    if (messagePopTimer) clearTimeout(messagePopTimer);
     if (pressTimer) clearTimeout(pressTimer);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('mouseup', onPressEnd);

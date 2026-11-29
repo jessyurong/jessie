@@ -11,10 +11,19 @@ export type BotAction =
   | 'thinking'
   | 'talking'
   | 'listening'
-  | 'react';
+  | 'react'
+  // Expression-only states. They reuse the same state machine; no AI/voice
+  // logic depends on them.
+  | 'happy'
+  | 'surprised'
+  | 'sleepy'
+  | 'confused'
+  | 'excited'
+  | 'error';
 
 const ALL_STATES: BotAction[] = [
   'idle', 'walk', 'wave', 'stretch', 'thinking', 'talking', 'listening', 'react',
+  'happy', 'surprised', 'sleepy', 'confused', 'excited', 'error',
 ];
 
 // Duration each timed action lasts (ms) before returning to walk.
@@ -23,14 +32,26 @@ const ACTION_DURATIONS: Partial<Record<BotAction, number>> = {
   stretch: 1700,
   thinking: 3500,
   react: 550,
+  happy: 1900,
+  surprised: 900,
+  sleepy: 2600,
+  confused: 2400,
+  excited: 1300,
+  error: 2600,
 };
 
-// Small, characterful pool. Keep the motion readable instead of chaotic.
+// Small, characterful pool. The original wave/stretch/react hooks stay in the
+// pool for existing callers; the new entries only add facial variety.
 const RANDOM_ACTIONS: BotAction[] = [
-  'wave', 'wave', 'wave',
+  'wave', 'wave',
   'stretch', 'stretch',
   'thinking', 'thinking',
   'react',
+  'happy', 'happy',
+  'surprised',
+  'sleepy',
+  'confused',
+  'excited',
 ];
 
 export class MascotAnimator {
