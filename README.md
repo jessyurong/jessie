@@ -10,7 +10,8 @@ View your app in AI Studio: https://ai.studio/apps/ad4ea64b-88e7-4a2a-b3a1-1fa1a
 
 ## Run Locally
 
-**Prerequisites:** Node.js
+**Prerequisites:** Node.js 20 or newer (`@google/genai` requires it, and Vercel
+uses the version declared in `package.json` → `engines`).
 
 1. Install dependencies:
    `npm install`
@@ -66,8 +67,10 @@ message shown in the chat bubble now contains the real reason (missing API key,
 error. Check, in order:
 
 1. Open `https://<your-site>/api/health`. Expect `{"ok":true}`. A **404** means
-   the deployed build is older than `api/mascot-chat.ts` / `vercel.json` —
-   redeploy the latest commit.
+   the deployed build predates `api/health.ts` — redeploy the latest commit.
+   A **500** with `FUNCTION_INVOCATION_FAILED` means the function crashed while
+   loading; make sure `package.json` → `engines.node` is `>=20` and that the
+   latest commit (with the crash-proof handler) is deployed.
 2. In Vercel → Project → Settings → Environment Variables, confirm
    `GEMINI_API_KEY` exists for **Production**, then **Redeploy**. Vercel does
    not apply new env vars to an existing deployment.

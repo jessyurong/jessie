@@ -5,7 +5,6 @@
  * The client calls POST /api/mascot-chat, so the key never reaches the browser.
  */
 
-import { GoogleGenAI } from '@google/genai';
 import { AUDIO_INSTRUCTION } from '../shared/system-prompt';
 import {
   GEMINI_MODEL,
@@ -55,7 +54,25 @@ type VercelLikeResponse = {
   status: (code: number) => VercelLikeResponse;
   json: (payload: unknown) => void;
   setHeader?: (name: string, value: string) => void;
+  headersSent?: () => boolean;
 };
+
+type GenAIClass = typeof import('@google/genai')['GoogleGenAI'];
+
+/**
+ * Load the SDK inside the request instead of at module scope. A broken
+ * dependency used to turn every call into an opaque Vercel
+ * FUNCTION_INVOCATION_FAILED; now it becomes a JSON error we can actually see.
+ */
+async function loadGenAI(): Promise<GenAIClass | null> {
+  try {
+    const mod = await import('@google/genai');
+    return mod.GoogleGenAI;
+  } catch (err) {
+    console.error('[mascot-chat] SDK load failed', err);
+    return null;
+  }
+}
 
 function parseMessage(body: unknown): string | null {
   if (!body) return null;
@@ -73,7 +90,7 @@ function parseMessage(body: unknown): string | null {
   return null;
 }
 
-export default async function handler(
+async function handleRequest(
   req: VercelLikeRequest,
   res: VercelLikeResponse,
 ): Promise<void> {
@@ -109,6 +126,11 @@ export default async function handler(
       ? audioBody.mimeType.split(';')[0].trim().toLowerCase()
       : '';
     const preferred = detectAudioMimeFromBase64(audioBody.audio, label || 'audio/m4a');
+    const GoogleGenAI = await loadGenAI();
+    if (!GoogleGenAI) {
+      res.status(500).json({ error: 'Chat service could not load the Gemini SDK. Check the deployment logs.' });
+      return;
+    }
     const ai = new GoogleGenAI({ apiKey });
     let lastError: unknown = null;
 
@@ -154,6 +176,12 @@ export default async function handler(
     return;
   }
 
+  const GoogleGenAI = await loadGenAI();
+  if (!GoogleGenAI) {
+    res.status(500).json({ error: 'Chat service could not load the Gemini SDK. Check the deployment logs.' });
+    return;
+  }
+
   try {
     const ai = new GoogleGenAI({ apiKey });
     const result = await ai.models.generateContent({
@@ -165,5 +193,23 @@ export default async function handler(
   } catch (err) {
     console.error('[mascot-chat]', err);
     res.status(500).json({ error: describeGeminiError(err) });
+  }
+}
+
+export default async function handler(
+  req: VercelLikeRequest,
+  res: VercelLikeResponse,
+): Promise<void> {
+  try {
+    await handleRequest(req, res);
+  } catch (err) {
+    console.error('[mascot-chat] unhandled error', err);
+    try {
+      if (!res.headersSent?.()) {
+        res.status(500).json({ error: 'Chat service crashed. Check the deployment logs for details.' });
+      }
+    } catch {
+      // The response is already gone; nothing else we can do here.
+    }
   }
 }
