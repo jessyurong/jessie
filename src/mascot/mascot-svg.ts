@@ -1,6 +1,6 @@
 /**
  * JESSiE-BOT — SVG mascot markup
- * Blue-white robot in a hoodie. Inspired by the reference image.
+ * Cute round white/light-blue robot. Based on the reference image (CUTE_AI_ROBOT).
  * All parts are individually addressable via ID for animation.
  */
 
@@ -32,129 +32,47 @@ export function buildMascotHTML(): string {
     role="img"
   >
     <defs>
-      <!-- Hoodie fabric gradient - more realistic with subtle texture variation -->
-      <linearGradient id="bot-hoodie-grad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#9cc4f5"/>
-        <stop offset="22%" stop-color="#7aa3e8"/>
-        <stop offset="45%" stop-color="#5a88d4"/>
-        <stop offset="65%" stop-color="#3d6ab8"/>
-        <stop offset="82%" stop-color="#2a5494"/>
-        <stop offset="100%" stop-color="#1d4278"/>
-      </linearGradient>
-      <!-- Hoodie highlight for rim lighting -->
-      <linearGradient id="bot-hoodie-highlight" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#b8d8fb" stop-opacity="0.15"/>
-        <stop offset="100%" stop-color="#5a88d4" stop-opacity="0.02"/>
-      </linearGradient>
-
-      <!-- Enamel chest plate - glass-like ceramic -->
-      <linearGradient id="bot-front-grad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-        <stop offset="15%" stop-color="#f0f6fc" stop-opacity="0.9"/>
-        <stop offset="40%" stop-color="#d8e8f8" stop-opacity="0.85"/>
-        <stop offset="70%" stop-color="#b8d0e8" stop-opacity="0.8"/>
-        <stop offset="100%" stop-color="#98b8d8" stop-opacity="0.75"/>
-      </linearGradient>
-
-      <!-- Metal parts - brushed aluminum with environmental reflection -->
-      <linearGradient id="bot-metal-grad" x1="0" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="#f8fbfd"/>
-        <stop offset="18%" stop-color="#d8e4ed"/>
-        <stop offset="35%" stop-color="#a8bcc8"/>
-        <stop offset="52%" stop-color="#7a94a8"/>
-        <stop offset="68%" stop-color="#5a7488"/>
-        <stop offset="82%" stop-color="#405a73"/>
-        <stop offset="100%" stop-color="#2d4258"/>
-      </linearGradient>
-      <!-- Metal highlight for catch lights -->
-      <linearGradient id="bot-metal-highlight" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.25"/>
-        <stop offset="50%" stop-color="#b8d8fb" stop-opacity="0.08"/>
-        <stop offset="100%" stop-color="#7a94a8" stop-opacity="0"/>
-      </linearGradient>
-
-      <!-- Dark metal for joints/accents -->
-      <linearGradient id="bot-dark-metal" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#3a5a78"/>
-        <stop offset="100%" stop-color="#1a3248"/>
-      </linearGradient>
-
-      <!-- Glass visor - realistic glass with depth -->
-      <radialGradient id="bot-visor-grad" cx="42%" cy="25%" r="85%">
-        <stop offset="0%" stop-color="#1a2e46" stop-opacity="0.95"/>
-        <stop offset="25%" stop-color="#14243a" stop-opacity="0.98"/>
-        <stop offset="55%" stop-color="#0c1a2e" stop-opacity="1"/>
-        <stop offset="80%" stop-color="#08121e" stop-opacity="1"/>
-        <stop offset="100%" stop-color="#040a14" stop-opacity="1"/>
+      <radialGradient id="bot-head-grad" cx="38%" cy="28%" r="85%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="55%" stop-color="#f2f7fc"/>
+        <stop offset="100%" stop-color="#cbddef"/>
       </radialGradient>
-      <!-- Visor reflection gradient (environment map) -->
-      <linearGradient id="bot-visor-refl" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"/>
-        <stop offset="30%" stop-color="#88c0f0" stop-opacity="0.04"/>
-        <stop offset="60%" stop-color="#3a7bd5" stop-opacity="0.02"/>
-        <stop offset="100%" stop-color="#0a1f3a" stop-opacity="0"/>
+      <linearGradient id="bot-face-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#e6f0f9"/>
       </linearGradient>
-      <!-- Diagonal specular streak across the glass -->
-      <linearGradient id="bot-visor-spec" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-        <stop offset="38%" stop-color="#dff3ff" stop-opacity="0.15"/>
-        <stop offset="55%" stop-color="#ffffff" stop-opacity="0.06"/>
-        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      <radialGradient id="bot-body-grad" cx="35%" cy="28%" r="90%">
+        <stop offset="0%" stop-color="#e4f3fd"/>
+        <stop offset="45%" stop-color="#a9d4f2"/>
+        <stop offset="100%" stop-color="#6aaee3"/>
+      </radialGradient>
+      <linearGradient id="bot-white-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#d3e3f2"/>
       </linearGradient>
-      <!-- Metal bezel around the visor -->
-      <linearGradient id="bot-bezel" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#d9e8f2" stop-opacity="0.85"/>
-        <stop offset="42%" stop-color="#58768f" stop-opacity="0.5"/>
-        <stop offset="72%" stop-color="#a9c1d2" stop-opacity="0.7"/>
-        <stop offset="100%" stop-color="#2a435b" stop-opacity="0.65"/>
+      <linearGradient id="bot-foot-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#c3e3f8"/>
+        <stop offset="100%" stop-color="#6aaee3"/>
       </linearGradient>
-      <!-- Soft contact shadow under the feet -->
+      <!-- Eye: dark navy on top, bright cyan glow at the bottom -->
+      <radialGradient id="bot-eye-grad" cx="50%" cy="92%" r="85%">
+        <stop offset="0%" stop-color="#7ae8ff"/>
+        <stop offset="30%" stop-color="#2eaaf2"/>
+        <stop offset="62%" stop-color="#0f4a9a"/>
+        <stop offset="85%" stop-color="#0a2347"/>
+        <stop offset="100%" stop-color="#081630"/>
+      </radialGradient>
       <radialGradient id="bot-contact-shadow" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="rgba(8, 22, 48, 0.42)"/>
         <stop offset="55%" stop-color="rgba(8, 22, 48, 0.22)"/>
         <stop offset="100%" stop-color="rgba(8, 22, 48, 0)"/>
       </radialGradient>
-      <clipPath id="bot-visor-clip">
-        <rect x="28" y="50" width="64" height="42" rx="15"/>
-      </clipPath>
-
-      <!-- Knit fabric texture (hoodie) -->
-      <pattern id="bot-knit" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
-        <path d="M0 1h4M0 3h4" stroke="#0e2a55" stroke-width=".35" opacity=".12"/>
-        <path d="M1 0v4M3 0v4" stroke="#cfe6ff" stroke-width=".25" opacity=".07"/>
-      </pattern>
-      <!-- Eye iris: brighter center, deeper edge -->
-      <radialGradient id="bot-eye-iris" cx="45%" cy="40%" r="70%">
-        <stop offset="0%" stop-color="#e2f5ff"/>
-        <stop offset="45%" stop-color="#79c5ff"/>
-        <stop offset="100%" stop-color="#3a8fe0"/>
-      </radialGradient>
-
-      <!-- Eye glow filter -->
       <filter id="bot-eye-glow" x="-50%" y="-50%" width="200%" height="200%">
-        <feGaussianBlur stdDeviation="0.6" result="blur"/>
-        <feMerge>
-          <feMergeNode in="blur"/>
-          <feMergeNode in="SourceGraphic"/>
-        </feMerge>
+        <feGaussianBlur stdDeviation="0.5" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
       </filter>
-
-      <!-- Body drop shadow -->
-      <filter id="bot-shadow">
-        <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="rgba(10,25,55,0.3)"/>
-      </filter>
-
-      <!-- Subtle ambient occlusion for body crevices -->
-      <filter id="bot-ao" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/>
-        <feOffset dx="0" dy="2" result="offset"/>
-        <feComposite in="offset" in2="SourceAlpha" operator="in" result="ao"/>
-        <feColorMatrix in="ao" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.4 0"/>
-      </filter>
-
-      <!-- Paw/finger glow -->
-      <filter id="bot-paw-glow">
-        <feGaussianBlur stdDeviation="0.6"/>
+      <filter id="bot-soft-glow" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="1.6"/>
       </filter>
     </defs>
 
@@ -162,258 +80,133 @@ export function buildMascotHTML(): string {
     <ellipse class="bot-ground-glow" cx="60" cy="177" rx="38" ry="10" fill="url(#bot-contact-shadow)"/>
     <ellipse class="bot-ground-shadow" cx="60" cy="176" rx="28" ry="5" fill="rgba(14,33,71,0.16)"/>
 
-    <!-- ═══ LEGS GROUP ═══ -->
+    <!-- ═══ LEGS ═══ -->
     <g id="bot-legs">
       <g id="bot-leg-left">
-        <!-- Upper leg / thigh -->
-        <rect x="39" y="138" width="17" height="25" rx="6" fill="url(#bot-hoodie-grad)" stroke="#234b7c" stroke-width="1"/>
-        <!-- Knee joint -->
-        <circle cx="47.5" cy="156" r="5.5" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1.2"/>
-        <circle cx="47.5" cy="156" r="3" fill="url(#bot-metal-highlight)"/>
-        <!-- Lower leg -->
-        <rect x="39" y="158" width="17" height="16" rx="5" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
-        <!-- Ankle joint -->
-        <ellipse cx="47.5" cy="174" rx="7" ry="3.5" fill="url(#bot-dark-metal)" stroke="#1a3248" stroke-width="1"/>
-        <!-- Foot -->
-        <path d="M38 174h18v8c0 4-3 7-8 7h-6c-4 0-7-3-7-7v-5c0-2 1-4 3-5z" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
-        <!-- Tread detail -->
-        <path d="M40 182h13m-11-2v2m5-2v2m5-2v2" stroke="#263f58" stroke-width="1" stroke-linecap="round"/>
-        <!-- Highlight on thigh -->
-        <rect x="39" y="138" width="17" height="8" rx="3" fill="url(#bot-hoodie-highlight)"/>
-        <!-- Specular highlight on knee -->
-        <circle cx="45" cy="154" r="1.2" fill="#e7f4ff" opacity=".9"/>
+        <rect x="39" y="146" width="17" height="14" rx="7" fill="url(#bot-white-grad)" stroke="#b9d0e4" stroke-width=".8"/>
+        <ellipse cx="47.5" cy="163" rx="11.5" ry="8.5" fill="url(#bot-foot-grad)" stroke="#5a9bd0" stroke-width=".8"/>
+        <ellipse cx="47.5" cy="169.5" rx="7" ry="1.8" fill="#6fe0ff" opacity=".85" filter="url(#bot-soft-glow)"/>
+        <ellipse cx="43" cy="159" rx="4" ry="2" fill="#fff" opacity=".55"/>
       </g>
       <g id="bot-leg-right">
-        <rect x="64" y="138" width="17" height="25" rx="6" fill="url(#bot-hoodie-grad)" stroke="#234b7c" stroke-width="1"/>
-        <circle cx="72.5" cy="156" r="5.5" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1.2"/>
-        <circle cx="72.5" cy="156" r="3" fill="url(#bot-metal-highlight)"/>
-        <rect x="64" y="158" width="17" height="16" rx="5" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
-        <ellipse cx="72.5" cy="174" rx="7" ry="3.5" fill="url(#bot-dark-metal)" stroke="#1a3248" stroke-width="1"/>
-        <path d="M64 174h18c2 1 3 3 3 5v3c0 3-2 6-6 6h-6c-5 0-9-3-9-8v-6z" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
-        <path d="M67 182h13m-11-2v2m5-2v2m5-2v2" stroke="#263f58" stroke-width="1" stroke-linecap="round"/>
-        <rect x="64" y="138" width="17" height="8" rx="3" fill="url(#bot-hoodie-highlight)"/>
-        <circle cx="75" cy="154" r="1.2" fill="#e7f4ff" opacity=".9"/>
+        <rect x="64" y="146" width="17" height="14" rx="7" fill="url(#bot-white-grad)" stroke="#b9d0e4" stroke-width=".8"/>
+        <ellipse cx="72.5" cy="163" rx="11.5" ry="8.5" fill="url(#bot-foot-grad)" stroke="#5a9bd0" stroke-width=".8"/>
+        <ellipse cx="72.5" cy="169.5" rx="7" ry="1.8" fill="#6fe0ff" opacity=".85" filter="url(#bot-soft-glow)"/>
+        <ellipse cx="68" cy="159" rx="4" ry="2" fill="#fff" opacity=".55"/>
       </g>
     </g>
 
-    <!-- ═══ TAIL ═══ -->
-    <g id="bot-tail">
-      <path d="M82 143c11 1 20-3 22-10 2-6-3-10-8-7-4 2-4 7 0 9" fill="none" stroke="#234b7c" stroke-width="5" stroke-linecap="round"/>
-      <path d="M82 142c10 1 17-3 19-9 1-3-1-5-3-5" fill="none" stroke="#91b8d7" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
-      <circle cx="96" cy="126" r="3" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width=".8"/>
-      <circle cx="96" cy="126" r="1.2" fill="#e7f4ff" opacity=".7"/>
-    </g>
+    <!-- ═══ TAIL (unused in this design, kept so animations don't break) ═══ -->
+    <g id="bot-tail"></g>
 
     <!-- ═══ BODY ═══ -->
     <g id="bot-body">
-      <!-- Main body -->
-      <rect x="28" y="88" width="64" height="62" rx="18" fill="url(#bot-hoodie-grad)" stroke="#234b7c" stroke-width="1.5"/>
-      <!-- Knit texture, hem band and fabric folds -->
-      <rect x="28" y="88" width="64" height="62" rx="18" fill="url(#bot-knit)"/>
-      <rect x="30" y="144" width="60" height="6" rx="3" fill="#1d4278" opacity=".35"/>
-      <path d="M34 140c6 3 12 4 18 4M86 140c-6 3-12 4-18 4" stroke="#12315e" stroke-width="1.2" opacity=".2" fill="none" stroke-linecap="round"/>
-      <!-- Subtle body highlight (rim light) -->
-      <rect x="28" y="88" width="64" height="12" rx="10" fill="url(#bot-hoodie-highlight)"/>
-      <!-- Right-side rim light: keeps the key light consistent with the face -->
-      <path d="M87 96c4 10 6 22 4 34" stroke="rgba(214, 240, 255, 0.42)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path d="M33 94c-4 8-5 17-3 26" stroke="rgba(8, 28, 58, 0.22)" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <!-- Side panel lines -->
-      <path d="M32 102c8 6 12 18 12 35M88 102c-8 6-12 18-12 35" fill="none" stroke="#c3e0fb" stroke-width="1" opacity=".18"/>
-      <!-- White enamel chest plate with glass depth -->
-      <rect x="38" y="96" width="44" height="42" rx="10" fill="url(#bot-front-grad)" stroke="#9eb8cc" stroke-width="1"/>
-      <!-- Chest plate highlight -->
-      <rect x="38" y="96" width="44" height="10" rx="6" fill="#ffffff" opacity="0.15"/>
-      <!-- Glass-like diagonal sheen on the enamel plate -->
-      <path d="M41 134l17-34h8l-15 34z" fill="rgba(255, 255, 255, 0.18)"/>
-      <path d="M62 133l15-28" stroke="rgba(255, 255, 255, 0.24)" stroke-width="2" stroke-linecap="round"/>
-      <!-- Chest plate seam -->
-      <path d="M43 127h34" stroke="#8ba5ba" stroke-width=".8" opacity=".7"/>
-      <!-- Chest screws/rivets -->
-      <circle cx="43" cy="102" r="1.2" fill="#6c879c"/>
-      <circle cx="77" cy="102" r="1.2" fill="#6c879c"/>
-      <!-- Lower chest accent -->
-      <circle cx="48" cy="132" r="1" fill="#5a88d4" opacity=".6"/>
-      <circle cx="72" cy="132" r="1" fill="#5a88d4" opacity=".6"/>
-      <!-- Hoodie drawstrings -->
-      <line x1="52" y1="136" x2="48" y2="152" stroke="#234b7c" stroke-width="2" stroke-linecap="round"/>
-      <line x1="68" y1="136" x2="72" y2="152" stroke="#234b7c" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="48" cy="153" r="2.5" fill="#1f426d"/>
-      <circle cx="72" cy="153" r="2.5" fill="#1f426d"/>
-      <circle cx="48" cy="153" r="0.8" fill="#7ab8ff" opacity=".5"/>
-      <circle cx="72" cy="153" r="0.8" fill="#7ab8ff" opacity=".5"/>
-      <!-- ID badge on chest -->
-      <rect x="50" y="104" width="20" height="14" rx="3" fill="#fff" stroke="#9eb8cc" stroke-width=".7"/>
-      <text x="60" y="114" text-anchor="middle" font-size="5.5" font-weight="700" font-family="'Space Grotesk', sans-serif" fill="#3569aa">JB</text>
-      <circle id="bot-core-led" cx="60" cy="123" r="1.8" fill="#4dabff"/>
-      <circle class="bot-core-ring" cx="60" cy="123" r="3.2" fill="none" stroke="#4dabff" stroke-width=".6"/>
-      <!-- Subtle fabric texture lines -->
-      <path d="M29 110 Q24 120 29 130" stroke="#a8d4f5" stroke-width="1.2" fill="none" opacity=".45" stroke-linecap="round"/>
-      <path d="M91 110 Q96 120 91 130" stroke="#a8d4f5" stroke-width="1.2" fill="none" opacity=".45" stroke-linecap="round"/>
-      <!-- Ambient occlusion at arm sockets -->
-      <ellipse cx="30" cy="102" rx="4" ry="8" fill="rgba(14,33,71,0.12)"/>
-      <ellipse cx="90" cy="102" rx="4" ry="8" fill="rgba(14,33,71,0.12)"/>
+      <path d="M24 122C24 100 40 90 60 90C80 90 96 100 96 122C96 142 82 153 60 153C38 153 24 142 24 122Z"
+            fill="url(#bot-body-grad)" stroke="#6aaee3" stroke-width="1"/>
+      <ellipse cx="60" cy="149" rx="26" ry="4" fill="#3f7fbd" opacity=".22"/>
+      <path d="M30 113c2-8 8-14 16-17" stroke="#fff" stroke-width="2.4" opacity=".6" fill="none" stroke-linecap="round"/>
+      <path d="M92 118c-1 10-6 18-14 22" stroke="#e8f6ff" stroke-width="2" opacity=".35" fill="none" stroke-linecap="round"/>
+      <path d="M84 129h5M84 133h5M84 137h4" stroke="#5a9bd0" stroke-width="1" stroke-linecap="round" opacity=".5"/>
+      <!-- Head shadow on the body -->
+      <ellipse cx="60" cy="102" rx="34" ry="8" fill="#3a78b5" opacity=".28"/>
+      <!-- Belly button with glowing core -->
+      <ellipse cx="60" cy="127" rx="8" ry="6.5" fill="#fff" stroke="#b9d6ee" stroke-width=".8"/>
+      <ellipse cx="58" cy="124.5" rx="4" ry="1.5" fill="#eef6fd"/>
+      <circle id="bot-core-led" cx="60" cy="128" r="2.2" fill="#3ec3ff"/>
+      <circle class="bot-core-ring" cx="60" cy="128" r="3.6" fill="none" stroke="#4dabff" stroke-width=".6"/>
     </g>
-
-    <!-- ═══ ARMS ═══ -->
-    <g id="bot-arms">
-      <!-- Left arm -->
-      <g id="bot-arm-left" style="transform-origin: 30px 100px;">
-        <!-- Upper arm sleeve -->
-        <path d="M 36 100 Q 16 108 14 128" stroke="#234b7c" stroke-width="19" fill="none" stroke-linecap="round"/>
-        <path d="M 36 100 Q 16 108 14 128" stroke="url(#bot-hoodie-grad)" stroke-width="15" fill="none" stroke-linecap="round"/>
-        <path d="M 36 100 Q 16 108 14 128" stroke="url(#bot-knit)" stroke-width="15" fill="none" stroke-linecap="round"/>
-        <!-- Elbow joint -->
-        <ellipse cx="19" cy="118" rx="7" ry="5" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
-        <circle cx="17" cy="116" r="1.5" fill="#e7f4ff" opacity=".8"/>
-        <!-- Forearm -->
-        <path d="M 22 120 Q 14 130 10 140" stroke="url(#bot-metal-grad)" stroke-width="14" fill="none" stroke-linecap="round"/>
-        <!-- Wrist joint -->
-        <rect x="4" y="138" width="13" height="6" rx="2.5" fill="url(#bot-dark-metal)" stroke="#1a3248" stroke-width="1"/>
-        <!-- Hand -->
-        <path d="M2 142c0-7 4-12 9-12h4c5 0 9 3 9 8v7c0 4-3 7-7 7h-6c-4 0-7-4-7-10z" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
-        <!-- Finger segments -->
-        <path d="M6 139v7m5-8v9m5-7v6" stroke="#405a73" stroke-width="1" stroke-linecap="round"/>
-        <!-- Fingertip sensors -->
-        <circle cx="6" cy="146" r="0.8" fill="#4dabff" opacity=".9"/>
-        <circle cx="11" cy="148" r="0.8" fill="#4dabff" opacity=".9"/>
-        <circle cx="16" cy="147" r="0.8" fill="#4dabff" opacity=".9"/>
-      </g>
-      <g id="bot-arm-right" style="transform-origin: 90px 100px;">
-        <path d="M 84 100 Q 104 108 106 128" stroke="#234b7c" stroke-width="19" fill="none" stroke-linecap="round"/>
-        <path d="M 84 100 Q 104 108 106 128" stroke="url(#bot-hoodie-grad)" stroke-width="15" fill="none" stroke-linecap="round"/>
-        <path d="M 84 100 Q 104 108 106 128" stroke="url(#bot-knit)" stroke-width="15" fill="none" stroke-linecap="round"/>
-        <ellipse cx="101" cy="118" rx="7" ry="5" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
-        <circle cx="103" cy="116" r="1.5" fill="#e7f4ff" opacity=".8"/>
-        <path d="M 98 120 Q 106 130 110 140" stroke="url(#bot-metal-grad)" stroke-width="14" fill="none" stroke-linecap="round"/>
-        <rect x="103" y="138" width="13" height="6" rx="2.5" fill="url(#bot-dark-metal)" stroke="#1a3248" stroke-width="1"/>
-        <path d="M98 140c0-5 4-8 9-8h4c5 0 9 5 9 12v4c0 6-3 9-7 9h-6c-4 0-7-3-7-7z" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
-        <path d="M102 139v6m5-7v9m5-7v6" stroke="#405a73" stroke-width="1" stroke-linecap="round"/>
-        <circle cx="102" cy="145" r="0.8" fill="#4dabff" opacity=".9"/>
-        <circle cx="107" cy="148" r="0.8" fill="#4dabff" opacity=".9"/>
-        <circle cx="112" cy="146" r="0.8" fill="#4dabff" opacity=".9"/>
-      </g>
-    </g>
-
-    <!-- ═══ NECK ═══ -->
-    <ellipse cx="60" cy="93" rx="22" ry="5" fill="#081a38" opacity=".28"/>
-    <rect x="48" y="80" width="24" height="14" rx="7" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="1"/>
-    <ellipse cx="60" cy="87" rx="8" ry="3" fill="url(#bot-metal-highlight)"/>
 
     <!-- ═══ HEAD ═══ -->
     <g id="bot-head" style="transform-origin: 60px 65px;">
       <g id="bot-head-inner">
-      <!-- Hoodie hood -->
-      <path d="M 22 68 Q 20 38 60 34 Q 100 38 98 68 Q 92 56 60 54 Q 28 56 22 68 Z"
-            fill="url(#bot-hoodie-grad)"/>
-      <path d="M 22 68 Q 20 38 60 34 Q 100 38 98 68 Q 92 56 60 54 Q 28 56 22 68 Z" fill="url(#bot-knit)"/>
-      <!-- Hood inner shadow/depth -->
-      <path d="M 28 68 Q 27 46 60 44 Q 93 46 92 68 Q 85 58 60 56 Q 35 58 28 68 Z"
-            fill="#3a78d4" opacity="0.5"/>
-      <!-- Hood rim highlight -->
-      <path d="M 24 66 Q 23 42 60 39 Q 97 42 96 66" fill="none" stroke="#7ab8ff" stroke-width="0.8" opacity="0.3" stroke-linecap="round"/>
-      <!-- Crisp rim light on the upper-right hood edge -->
-      <path d="M 61 35 Q 88 36 96 58" fill="none" stroke="rgba(221, 244, 255, 0.55)" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M 30 58 Q 34 44 52 39" fill="none" stroke="rgba(8, 30, 64, 0.28)" stroke-width="1.6" stroke-linecap="round"/>
 
-      <!-- Ears / antenna pods -->
-      <g id="bot-ear-left">
-        <!-- Outer housing -->
-        <rect x="10" y="34" width="20" height="25" rx="8" fill="url(#bot-hoodie-grad)" stroke="#274b70" stroke-width="1.4"/>
-        <!-- Inner sensor housing -->
-        <rect x="13" y="38" width="14" height="17" rx="5" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="0.8"/>
-        <!-- LED ring -->
-        <circle cx="20" cy="46.5" r="4" fill="none" stroke="#3a7bd5" stroke-width="1.5" opacity=".7"/>
-        <!-- Active sensor -->
-        <circle cx="20" cy="46.5" r="2.5" fill="#58b7f2" stroke="#d8f2ff" stroke-width=".8"/>
-        <circle cx="20" cy="46.5" r="0.9" fill="#fff" opacity=".9"/>
-        <!-- Status indicator -->
-        <circle class="bot-led-a" cx="26" cy="38" r="1.5" fill="#ff4d4d"/>
-      </g>
-      <g id="bot-ear-right">
-        <rect x="90" y="34" width="20" height="25" rx="8" fill="url(#bot-hoodie-grad)" stroke="#274b70" stroke-width="1.4"/>
-        <rect x="93" y="38" width="14" height="17" rx="5" fill="url(#bot-metal-grad)" stroke="#284966" stroke-width="0.8"/>
-        <circle cx="100" cy="46.5" r="4" fill="none" stroke="#3a7bd5" stroke-width="1.5" opacity=".7"/>
-        <circle cx="100" cy="46.5" r="2.5" fill="#58b7f2" stroke="#d8f2ff" stroke-width=".8"/>
-        <circle cx="100" cy="46.5" r="0.9" fill="#fff" opacity=".9"/>
-        <circle class="bot-led-b" cx="106" cy="38" r="1.5" fill="#4dff4d"/>
-      </g>
-
-      <!-- Sound waves near right ear (active during listening) -->
-      <g id="bot-sound-waves" opacity="0">
-        <path d="M 108 38 Q 115 46 110 56" stroke="#4dabff" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <path d="M 114 32 Q 123 46 116 60" stroke="#79c5ff" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <path d="M 120 26 Q 131 46 122 64" stroke="#a6dbff" stroke-width="2" fill="none" stroke-linecap="round"/>
-      </g>
-
-      <!-- Robot face visor/screen - realistic glass -->
-      <rect x="28" y="50" width="64" height="42" rx="15" fill="url(#bot-visor-grad)"/>
-      <!-- Visor reflection (environment) -->
-      <rect x="28" y="50" width="64" height="42" rx="15" fill="url(#bot-visor-refl)"/>
-      <!-- Diagonal glass sheen, clipped to the visor shape -->
-      <g clip-path="url(#bot-visor-clip)">
-        <path d="M22 80L58 38h18L38 96z" fill="url(#bot-visor-spec)"/>
-        <path d="M70 40l-14 52" stroke="rgba(255, 255, 255, 0.14)" stroke-width="3" stroke-linecap="round"/>
-        <path d="M29 88c12 4 44 4 62-2" stroke="rgba(2, 10, 24, 0.45)" stroke-width="5" fill="none" opacity=".5"/>
-      </g>
-      <!-- Metal bezel around the glass -->
-      <rect x="28" y="50" width="64" height="42" rx="15" fill="none" stroke="url(#bot-bezel)" stroke-width="2"/>
-      <!-- Visor highlight (fresnel) -->
-      <path d="M 32 54 Q 60 48 88 54" stroke="rgba(255,255,255,0.14)" stroke-width="1" fill="none" stroke-linecap="round"/>
-      <!-- Inner screen border glow -->
-      <rect x="30" y="52" width="60" height="38" rx="13" fill="none" stroke="#2a4fa0" stroke-width="1.5"/>
-
-      <!-- ═══ EYES ═══ -->
-      <g id="bot-eyes" filter="url(#bot-eye-glow)">
-        <!-- Left eye -->
-        <g id="bot-eye-left">
-          <!-- Eye socket/base -->
-          <rect x="34" y="61" width="22" height="14" rx="5" fill="#0a1a2e"/>
-          <!-- Glow layer -->
-          <rect x="35" y="62" width="20" height="12" rx="4" fill="#4dabff" opacity="0.9"/>
-          <!-- Core -->
-          <rect x="37" y="64" width="16" height="8" rx="3" fill="url(#bot-eye-iris)"/>
-          <!-- Pupil (dark center for depth) -->
-          <rect x="41" y="66" width="8" height="4" rx="2" fill="#081426" opacity=".7"/>
-          <!-- Eye shine / catch light -->
-          <rect x="38" y="65" width="4" height="2" rx="1" fill="white" opacity="0.7"/>
-          <circle cx="48" cy="69" r="1.2" fill="white" opacity="0.4"/>
+        <!-- Antenna with glowing tip -->
+        <g id="bot-antenna">
+          <path d="M66 30Q70 19 75 11" stroke="#b9cfe2" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M66.8 29Q70.6 19.5 75 12" stroke="#fff" stroke-width=".6" fill="none" stroke-linecap="round" opacity=".8"/>
+          <circle cx="75.5" cy="8" r="6" fill="#4fd3ff" opacity=".4" filter="url(#bot-soft-glow)"/>
+          <circle class="bot-antenna-ball" cx="75.5" cy="8" r="3.6" fill="#59d6ff" stroke="#c9f2ff" stroke-width=".8"/>
+          <circle cx="74.3" cy="6.8" r="1.1" fill="#fff" opacity=".9"/>
         </g>
-        <!-- Right eye -->
-        <g id="bot-eye-right">
-          <rect x="64" y="61" width="22" height="14" rx="5" fill="#0a1a2e"/>
-          <rect x="65" y="62" width="20" height="12" rx="4" fill="#4dabff" opacity="0.9"/>
-          <rect x="67" y="64" width="16" height="8" rx="3" fill="url(#bot-eye-iris)"/>
-          <rect x="71" y="66" width="8" height="4" rx="2" fill="#081426" opacity=".7"/>
-          <rect x="68" y="65" width="4" height="2" rx="1" fill="white" opacity="0.7"/>
-          <circle cx="78" cy="69" r="1.2" fill="white" opacity="0.4"/>
+
+        <!-- Head shell -->
+        <path d="M14 66C14 40 34 26 60 26C86 26 106 40 106 66C106 88 88 102 60 102C32 102 14 88 14 66Z"
+              fill="url(#bot-head-grad)" stroke="#c3d8ea" stroke-width="1"/>
+        <ellipse cx="60" cy="99" rx="28" ry="3" fill="#7fa6c8" opacity=".22"/>
+        <path d="M38 31Q60 25 84 33" stroke="#cfe0ee" stroke-width=".8" fill="none"/>
+
+        <!-- Ears: white discs with glowing cyan rings -->
+        <g id="bot-ear-left">
+          <ellipse cx="15" cy="66" rx="9" ry="14" fill="#4cc3ff" opacity=".5" filter="url(#bot-soft-glow)"/>
+          <ellipse class="bot-ear-ring" cx="15" cy="66" rx="9" ry="14" fill="#fff" stroke="#4cc3ff" stroke-width="2.4"/>
+          <ellipse cx="15" cy="66" rx="5.5" ry="9.5" fill="url(#bot-head-grad)" stroke="#d5e6f4" stroke-width=".8"/>
+          <circle class="bot-led-a" cx="15" cy="53" r="1.2" fill="#bff0ff"/>
         </g>
+        <g id="bot-ear-right">
+          <ellipse cx="105" cy="66" rx="9" ry="14" fill="#4cc3ff" opacity=".5" filter="url(#bot-soft-glow)"/>
+          <ellipse class="bot-ear-ring" cx="105" cy="66" rx="9" ry="14" fill="#fff" stroke="#4cc3ff" stroke-width="2.4"/>
+          <ellipse cx="105" cy="66" rx="5.5" ry="9.5" fill="url(#bot-head-grad)" stroke="#d5e6f4" stroke-width=".8"/>
+          <circle class="bot-led-b" cx="105" cy="53" r="1.2" fill="#bff0ff"/>
+        </g>
+
+        <!-- Sound waves beside the right ear (listening) -->
+        <g id="bot-sound-waves" opacity="0">
+          <path d="M 117 54 Q 123 66 117 78" stroke="#4dabff" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 121 48 Q 129 66 121 84" stroke="#79c5ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 125 42 Q 135 66 125 90" stroke="#a6dbff" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- Face plate -->
+        <rect x="23" y="41" width="74" height="51" rx="23" fill="url(#bot-face-grad)" stroke="#c6dbec" stroke-width="1.4"/>
+        <rect x="25.5" y="43.5" width="69" height="46" rx="21" fill="none" stroke="#fff" stroke-width="1" opacity=".9"/>
+
+        <!-- Eyes -->
+        <g id="bot-eyes" filter="url(#bot-eye-glow)">
+          <g id="bot-eye-left">
+            <ellipse cx="43.5" cy="64.5" rx="10" ry="12.5" fill="#0a1b38" stroke="#2c86d4" stroke-width="1.2"/>
+            <ellipse cx="43.5" cy="64.5" rx="9" ry="11.5" fill="url(#bot-eye-grad)"/>
+            <ellipse cx="40.3" cy="59" rx="3.4" ry="4.2" fill="#fff" opacity=".95"/>
+            <circle cx="47.5" cy="70.5" r="1.5" fill="#fff" opacity=".85"/>
+            <circle cx="39.5" cy="72" r=".9" fill="#c9f2ff" opacity=".8"/>
+          </g>
+          <g id="bot-eye-right">
+            <ellipse cx="76.5" cy="64.5" rx="10" ry="12.5" fill="#0a1b38" stroke="#2c86d4" stroke-width="1.2"/>
+            <ellipse cx="76.5" cy="64.5" rx="9" ry="11.5" fill="url(#bot-eye-grad)"/>
+            <ellipse cx="73.3" cy="59" rx="3.4" ry="4.2" fill="#fff" opacity=".95"/>
+            <circle cx="80.5" cy="70.5" r="1.5" fill="#fff" opacity=".85"/>
+            <circle cx="72.5" cy="72" r=".9" fill="#c9f2ff" opacity=".8"/>
+          </g>
+        </g>
+
+        <!-- Cheeks -->
+        <ellipse class="bot-blush" cx="33" cy="79" rx="5" ry="2.8" fill="#ff9fbf"/>
+        <ellipse class="bot-blush" cx="87" cy="79" rx="5" ry="2.8" fill="#ff9fbf"/>
+
+        <!-- Mouth -->
+        <g id="bot-mouth">
+          <path id="bot-mouth-closed" d="M54.5 79Q60 84 65.5 79" stroke="#102445" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <ellipse id="bot-mouth-open" cx="60" cy="80.5" rx="5.2" ry="4" fill="#102445" opacity="0"/>
+          <ellipse id="bot-teeth" cx="60" cy="82.4" rx="2.8" ry="1.3" fill="#ff8fa8" opacity="0"/>
+        </g>
+
+        <!-- Glossy highlight on the shell -->
+        <path d="M30 44C34 34 46 29 58 29" stroke="#fff" stroke-width="3" opacity=".75" fill="none" stroke-linecap="round"/>
       </g>
+    </g>
 
-      <!-- ═══ MOUTH ═══ -->
-      <g id="bot-mouth">
-        <!-- Closed mouth (default) - subtle LED line -->
-        <path id="bot-mouth-closed" d="M 44 87 Q 60 91 76 87"
-              stroke="#4dabff" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <!-- Open mouth (talking) — hidden by default -->
-        <ellipse id="bot-mouth-open" cx="60" cy="88" rx="12" ry="7"
-                 fill="#0a182e" stroke="#4dabff" stroke-width="1.5" opacity="0"/>
-        <!-- Teeth / grille -->
-        <rect id="bot-teeth" x="53" y="84" width="14" height="5" rx="1"
-              fill="url(#bot-metal-grad)" opacity="0"/>
+    <!-- ═══ ARMS (drawn after the head so the hand can cover the ear when listening) ═══ -->
+    <g id="bot-arms">
+      <g id="bot-arm-left" style="transform-origin: 30px 100px;">
+        <ellipse cx="23" cy="120" rx="7.5" ry="17" transform="rotate(21 23 120)" fill="url(#bot-white-grad)" stroke="#b9d0e4" stroke-width=".8"/>
+        <ellipse cx="17" cy="134" rx="6.2" ry="5.5" fill="url(#bot-foot-grad)" stroke="#5a9bd0" stroke-width=".8"/>
+        <circle cx="30" cy="102" r="5.2" fill="url(#bot-foot-grad)" stroke="#5a9bd0" stroke-width=".8"/>
+        <circle cx="28.5" cy="100.5" r="1.3" fill="#fff" opacity=".8"/>
       </g>
-
-      <!-- Cheek LEDs (warm up when talking / reacting) -->
-      <ellipse class="bot-blush" cx="38" cy="81" rx="4.5" ry="2" fill="#ff9ec4"/>
-      <ellipse class="bot-blush" cx="82" cy="81" rx="4.5" ry="2" fill="#ff9ec4"/>
-
-      <!-- Visor bottom glow line -->
-      <line x1="34" y1="90" x2="86" y2="90" stroke="#4dabff" stroke-width="0.5" opacity="0.3"/>
-
-      <!-- Forehead sensor strip -->
-      <rect x="40" y="42" width="40" height="3" rx="1.5" fill="url(#bot-metal-grad)" opacity=".4"/>
-      <circle cx="50" cy="43.5" r="1" fill="#4dabff" opacity=".5"/>
-      <circle cx="70" cy="43.5" r="1" fill="#4dabff" opacity=".5"/>
-
+      <g id="bot-arm-right" style="transform-origin: 90px 100px;">
+        <ellipse cx="97" cy="120" rx="7.5" ry="17" transform="rotate(-21 97 120)" fill="url(#bot-white-grad)" stroke="#b9d0e4" stroke-width=".8"/>
+        <ellipse cx="103" cy="134" rx="6.2" ry="5.5" fill="url(#bot-foot-grad)" stroke="#5a9bd0" stroke-width=".8"/>
+        <circle cx="90" cy="102" r="5.2" fill="url(#bot-foot-grad)" stroke="#5a9bd0" stroke-width=".8"/>
+        <circle cx="88.5" cy="100.5" r="1.3" fill="#fff" opacity=".8"/>
       </g>
     </g>
 

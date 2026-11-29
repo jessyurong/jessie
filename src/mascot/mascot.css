@@ -55,7 +55,8 @@ body.sheet-open .jessiebot-wrap {
 /* Head look-at-cursor layer (JS writes a small translate/rotate). */
 #bot-head-inner {
   transform-box: view-box;
-  transform-origin: 60px 72px;
+  /* Matches the new round head's pivot (60, 65). */
+  transform-origin: 60px 65px;
   will-change: transform;
 }
 
@@ -807,3 +808,56 @@ body.sheet-open .jessiebot-wrap {
 .jessiebot-wrap.state-talking .bot-blush,
 .jessiebot-wrap.state-react .bot-blush,
 .jessiebot-wrap.state-wave .bot-blush { opacity: 0.5; }
+
+
+/* ══════════════════════════════════════════════
+   ROUND-ROBOT PASS (matches the new cute design)
+══════════════════════════════════════════════ */
+
+/* Antenna: gentle sway, bouncier while walking, glowing tip pulse */
+#bot-antenna { animation: bot-antenna-sway 2.8s ease-in-out infinite; transform-origin: 66px 30px; }
+.jessiebot-wrap.state-walk #bot-antenna { animation-duration: 0.62s; }
+@keyframes bot-antenna-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(4deg); }
+}
+.bot-antenna-ball {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bot-ant-pulse 2.4s ease-in-out infinite;
+}
+@keyframes bot-ant-pulse {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+/* Ear rings glow while talking */
+.jessiebot-wrap.state-talking .bot-ear-ring { animation: bot-ring-pulse 0.5s ease-in-out infinite alternate; }
+@keyframes bot-ring-pulse {
+  0% { stroke: #4cc3ff; }
+  100% { stroke: #9fe4ff; }
+}
+
+/* Ears and sound waves moved to the new positions */
+.jessiebot-wrap.state-listening #bot-ear-right { transform-origin: 105px 66px; }
+.jessiebot-wrap.state-listening #bot-sound-waves { transform-origin: 114px 66px; }
+
+/* Listening: hand lands on the ear (arms are shorter now) */
+@keyframes bot-hold-ear-right {
+  0%   { transform: translate(8px, 2px) rotate(-148deg); }
+  100% { transform: translate(9px, 0px) rotate(-154deg); }
+}
+
+/* Wave: arm lifts out to the side, then waves */
+.jessiebot-wrap.state-wave #bot-arm-right {
+  animation: bot-wave-raise 0.3s ease-out forwards, bot-wave-arm 0.5s ease-in-out 0.3s 3 alternate forwards;
+  transform-origin: 90px 100px;
+}
+@keyframes bot-wave-raise {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(-110deg); }
+}
+@keyframes bot-wave-arm {
+  0%   { transform: rotate(-110deg); }
+  100% { transform: rotate(-130deg); }
+}
