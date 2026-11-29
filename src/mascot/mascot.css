@@ -17,6 +17,8 @@
   -webkit-tap-highlight-color: transparent;
   outline: none;
   cursor: pointer;
+  /* A long press must not scroll the page or trigger native gestures. */
+  touch-action: none;
   will-change: transform;
   transition: none;
 }

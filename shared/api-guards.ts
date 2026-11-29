@@ -3,7 +3,8 @@
  *
  * The rate limit is per warm serverless instance. That is intentionally a
  * cheap first line of defence, not a replacement for a shared store
- * (Upstash/Vercel KV) if the bot gets popular.
+ * (Upstash/Vercel KV) if the bot ever gets enough traffic that this is not
+ * enough.
  */
 
 /** ~3 MB of binary audio after base64 decoding. */
@@ -53,13 +54,63 @@ export function getClientKey(forwardedFor: unknown, fallback: string): string {
   return fallback;
 }
 
+/**
+ * MediaRecorder can label its blob incorrectly (e.g. "audio/mp4;codecs=opus"
+ * for WebM/Opus bytes). Read the container header instead of trusting the
+ * label. Works both in the browser and on the server because the payload is
+ * already base64 by then.
+ */
+export function detectAudioMimeFromBase64(base64: string, fallback = 'audio/m4a'): string {
+  try {
+    // 32 base64 characters decode to 24 bytes: enough for every header below.
+    const binary = atob(base64.slice(0, 32));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const magic = (start: number, length: number): string =>
+      String.fromCharCode(...bytes.slice(start, start + length));
+
+    if (magic(0, 4) === '\x1aE\xdf\xa3') return 'audio/webm'; // EBML / WebM
+    if (magic(4, 4) === 'ftyp') return 'audio/mp4';            // ISO BMFF / M4A
+    if (magic(0, 4) === 'OggS') return 'audio/ogg';
+    if (magic(0, 4) === 'RIFF' && magic(8, 4) === 'WAVE') return 'audio/wav';
+  } catch {
+    // Malformed base64 — the caller's label is the only thing we have.
+  }
+  return fallback;
+}
+
 /** Only retry a different audio label when the rejection is about the format. */
 export function isAudioFormatError(err: unknown): boolean {
   const message = err instanceof Error ? err.message : String(err ?? '');
-  return /mime|media type|unsupported.*audio|audio.*unsupported|invalid.*audio|audio.*invalid/i.test(message);
+  return /mime|media type|unsupported.*(audio|format|media)|audio.*(unsupported|invalid|malformed|decode)|invalid.*(audio|mime|media|format)|could not (decode|process).*audio/i.test(message);
 }
 
-/** Two attempts at most: the preferred label, then the known-good fallback. */
+/** Try the detected container first, then the two most likely alternatives. */
 export function audioMimeCandidates(preferred: string): string[] {
-  return preferred === 'audio/m4a' ? ['audio/m4a'] : [preferred, 'audio/m4a'];
+  const base = preferred || 'audio/m4a';
+  const alternatives = ['audio/m4a', 'audio/webm', 'audio/mp4', 'audio/ogg']
+    .filter((type) => type !== base);
+  return [base, ...alternatives].slice(0, 3);
+}
+
+/** Turn a raw Gemini SDK error into a short, user-safe explanation. */
+export function describeGeminiError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err ?? '');
+  const details = err && typeof err === 'object' ? err as { status?: unknown; code?: unknown } : {};
+  const status = typeof details.status === 'number' ? details.status :
+    typeof details.code === 'number' ? details.code : 0;
+
+  if (status === 401 || /api[ _-]?key|unauthenticated|permission denied/i.test(raw)) {
+    return 'The Gemini API key is invalid or missing. Check GEMINI_API_KEY in your deployment settings.';
+  }
+  if (status === 429 || /quota|rate limit|resource exhausted|too many requests/i.test(raw)) {
+    return 'Gemini is rate limited right now. Please wait a moment and try again.';
+  }
+  if (status === 400 || /mime|media type|unsupported|invalid.*(audio|json|request)|bad request/i.test(raw)) {
+    return 'Gemini rejected the request. Please try again with a shorter message.';
+  }
+  if (/network|fetch failed|timeout|deadline|socket|econn/i.test(raw)) {
+    return 'Gemini is unreachable right now. Please try again in a moment.';
+  }
+  return 'Gemini could not answer right now. Please try again in a moment.';
 }

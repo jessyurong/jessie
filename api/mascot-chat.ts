@@ -6,12 +6,19 @@
  */
 
 import { GoogleGenAI } from '@google/genai';
-import { SYSTEM_PROMPT, AUDIO_INSTRUCTION } from '../shared/system-prompt';
+import { AUDIO_INSTRUCTION } from '../shared/system-prompt';
+import {
+  GEMINI_MODEL,
+  AUDIO_GENERATION_CONFIG,
+  TEXT_GENERATION_CONFIG,
+} from '../shared/gemini-config';
 import {
   MAX_AUDIO_BASE64_CHARS,
   MAX_TEXT_CHARS,
   audioMimeCandidates,
   checkRateLimit,
+  detectAudioMimeFromBase64,
+  describeGeminiError,
   getClientKey,
   isAudioFormatError,
 } from '../shared/api-guards';
@@ -34,18 +41,6 @@ function parseAudioReply(raw: string): AudioResult {
   const transcript = text.match(/TRANSCRIPT:\s*(.*)/i)?.[1]?.trim() || 'Voice message';
   const reply = text.match(/REPLY:\s*([\s\S]*)/i)?.[1]?.trim() || text;
   return { transcript, reply: reply || 'Sorry, I did not catch that. Please try again.' };
-}
-
-/** Recorders label audio with invalid combos like "audio/mp4;codecs=opus".
- *  Gemini accepts MP4/AAC and WebM/Opus bytes when labelled audio/m4a. */
-function normalizeAudioMime(type: unknown): string {
-  const base = (typeof type === 'string' ? type : '').split(';')[0].trim().toLowerCase();
-  if (base.startsWith('audio/mp4') || base.startsWith('audio/m4a') ||
-    base.startsWith('audio/webm') || base.startsWith('audio/ogg') ||
-    base.startsWith('audio/opus') || base.startsWith('audio/x-m4a')) {
-    return 'audio/m4a';
-  }
-  return base || 'audio/m4a';
 }
 
 // Minimal shapes — avoids requiring @vercel/node just for types.
@@ -109,14 +104,18 @@ export default async function handler(
       res.status(500).json({ error: 'GEMINI_API_KEY not configured' });
       return;
     }
-    const preferred = normalizeAudioMime(audioBody.mimeType);
+    // The bytes tell the truth; recorder labels do not.
+    const label = typeof audioBody.mimeType === 'string'
+      ? audioBody.mimeType.split(';')[0].trim().toLowerCase()
+      : '';
+    const preferred = detectAudioMimeFromBase64(audioBody.audio, label || 'audio/m4a');
     const ai = new GoogleGenAI({ apiKey });
     let lastError: unknown = null;
 
     for (const mimeType of audioMimeCandidates(preferred)) {
       try {
         const result = await ai.models.generateContent({
-          model: 'gemini-3.5-flash-lite',
+          model: GEMINI_MODEL,
           contents: [{
             role: 'user',
             parts: [
@@ -124,12 +123,7 @@ export default async function handler(
               { text: AUDIO_INSTRUCTION },
             ],
           }],
-          config: {
-            systemInstruction: SYSTEM_PROMPT,
-            maxOutputTokens: 300,
-            temperature: 0.7,
-            responseMimeType: 'application/json',
-          },
+          config: AUDIO_GENERATION_CONFIG,
         });
         res.status(200).json(parseAudioReply(result.text ?? ''));
         return;
@@ -140,7 +134,7 @@ export default async function handler(
     }
 
     console.error('[mascot-chat audio]', lastError);
-    res.status(500).json({ error: 'Gemini API error' });
+    res.status(500).json({ error: describeGeminiError(lastError) });
     return;
   }
 
@@ -163,17 +157,13 @@ export default async function handler(
   try {
     const ai = new GoogleGenAI({ apiKey });
     const result = await ai.models.generateContent({
-      model: 'gemini-3.5-flash-lite',
+      model: GEMINI_MODEL,
       contents: [{ role: 'user', parts: [{ text: message }] }],
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        maxOutputTokens: 200,
-        temperature: 0.85,
-      },
+      config: TEXT_GENERATION_CONFIG,
     });
     res.status(200).json({ reply: result.text || 'Sorry, I did not catch that. Please try again.' });
   } catch (err) {
     console.error('[mascot-chat]', err);
-    res.status(500).json({ error: 'Gemini API error' });
+    res.status(500).json({ error: describeGeminiError(err) });
   }
 }

@@ -300,7 +300,7 @@ export function initMascot(): void {
   }
 
   function onPressStart(): void {
-    if (isPageHidden()) return;
+    if (isHolding || isPageHidden()) return;
     if (voiceState === 'thinking' || voiceState === 'talking') cancelVoice();
     isHolding = true;
     isLongPress = false;
@@ -321,6 +321,9 @@ export function initMascot(): void {
   }
 
   function onPressEnd(): void {
+    // A touch + synthetic mouse pair, or a window-level mouseup arriving after
+    // the element's own mouseup, must not run the tap branch a second time.
+    if (!isHolding) return;
     if (pressTimer) {
       clearTimeout(pressTimer);
       pressTimer = null;
@@ -346,6 +349,7 @@ export function initMascot(): void {
   }
 
   function onCancelHold(): void {
+    if (!isHolding) return;
     if (pressTimer) {
       clearTimeout(pressTimer);
       pressTimer = null;
@@ -452,7 +456,10 @@ export function initMascot(): void {
   wrap.addEventListener('touchcancel', onCancelHold);
   wrap.addEventListener('mousedown', onPressStart);
   wrap.addEventListener('mouseup', onPressEnd);
-  wrap.addEventListener('mouseleave', onCancelHold);
+  // A mouse can be released outside the robot while still held down; finish
+  // the push-to-talk on window mouseup instead of silently dropping the audio.
+  wrap.addEventListener('mouseleave', (e) => { if (e.buttons === 0) onCancelHold(); });
+  window.addEventListener('mouseup', onPressEnd);
   wrap.addEventListener('contextmenu', (e) => e.preventDefault());
   wrap.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -551,6 +558,7 @@ export function initMascot(): void {
     if (mouthSyncTimer) clearInterval(mouthSyncTimer);
     if (pressTimer) clearTimeout(pressTimer);
     window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('mouseup', onPressEnd);
     window.removeEventListener('resize', updateBubbleShift);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     motionQuery.removeEventListener('change', onMotionPreferenceChange);

@@ -13,7 +13,13 @@
  *    for browsers without MediaRecorder.
  */
 
-import { SYSTEM_PROMPT, AUDIO_INSTRUCTION } from '../../shared/system-prompt';
+import { AUDIO_INSTRUCTION } from '../../shared/system-prompt';
+import {
+  GEMINI_MODEL,
+  AUDIO_GENERATION_CONFIG,
+  TEXT_GENERATION_CONFIG,
+} from '../../shared/gemini-config';
+import { detectAudioMimeFromBase64 } from '../../shared/api-guards';
 
 export type VoiceState = 'idle' | 'listening' | 'thinking' | 'talking';
 
@@ -53,6 +59,53 @@ function getClientApiKey(): string | null {
 
 const FALLBACK_REPLY = 'Something went wrong. Please check your connection and try again. In the meantime, check out my projects below.';
 
+/** Preserve the server's reason for failing instead of flattening it to "proxy unavailable". */
+class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly retryAfter?: number,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function readProxyError(res: Response): Promise<ApiError> {
+  let message = 'Chat service is unavailable right now.';
+  let retryAfter: number | undefined;
+  try {
+    const data = await res.json() as { error?: unknown; retryAfter?: unknown };
+    if (typeof data.error === 'string' && data.error.trim()) message = data.error;
+    if (typeof data.retryAfter === 'number') retryAfter = data.retryAfter;
+  } catch {
+    // A missing Vercel function returns HTML, not JSON.
+  }
+  if (retryAfter === undefined) {
+    const header = res.headers.get('Retry-After');
+    const parsed = header ? Number.parseInt(header, 10) : Number.NaN;
+    if (!Number.isNaN(parsed)) retryAfter = parsed;
+  }
+  return new ApiError(res.status, message, retryAfter);
+}
+
+function friendlyError(err: unknown): string {
+  if (!(err instanceof ApiError)) return FALLBACK_REPLY;
+  if (err.status === 404) {
+    return 'Chat service is not deployed yet. Ask Jessie to redeploy the site, then try again.';
+  }
+  if (err.status === 429) {
+    return err.retryAfter
+      ? `Too many requests. Wait ${err.retryAfter} seconds, then try again.`
+      : 'Too many requests. Please wait a moment and try again.';
+  }
+  if (err.status === 413) return 'That voice message is too long. Please keep it under 30 seconds.';
+  if (err.status === 500 && /api key|not configured/i.test(err.message)) {
+    return 'The chat API key is not configured. Ask Jessie to set GEMINI_API_KEY in Vercel and redeploy.';
+  }
+  return err.message;
+}
+
 // ── Text API (used by the Web Speech fallback) ───────────────────
 
 /** Ask the Express proxy (keeps the key server-side). Throws if unavailable. */
@@ -66,7 +119,7 @@ async function askProxy(message: string): Promise<string> {
       body: JSON.stringify({ message }),
       signal: controller.signal,
     });
-    if (!res.ok) throw new Error('proxy unavailable');
+    if (!res.ok) throw await readProxyError(res);
     const data = await res.json() as { reply?: string };
     if (!data.reply) throw new Error('empty proxy reply');
     return data.reply;
@@ -80,26 +133,27 @@ async function askClient(message: string, apiKey: string): Promise<string> {
   const { GoogleGenAI } = await loadGenAI();
   const ai = new GoogleGenAI({ apiKey });
   const result = await ai.models.generateContent({
-    model: 'gemini-3.5-flash-lite',
+    model: GEMINI_MODEL,
     contents: [{ role: 'user', parts: [{ text: message }] }],
-    config: {
-      systemInstruction: SYSTEM_PROMPT,
-      maxOutputTokens: 150,
-      temperature: 0.85,
-    },
+    config: TEXT_GENERATION_CONFIG,
   });
   return result.text || 'Sorry, I did not catch that. Please try again.';
 }
 
 async function askGemini(userText: string): Promise<string> {
+  let proxyError: unknown;
   try {
     return await askProxy(userText);
-  } catch {
-    // Fall back to a client-side VITE_ key for static deployments.
+  } catch (err) {
+    proxyError = err;
   }
+  // Fall back to a client-side VITE_ key for static deployments. If there is
+  // no such key, keep the proxy's real error so the UI can explain it.
   const key = getClientApiKey();
-  if (key) return askClient(userText, key);
-  throw new Error('No Gemini API route configured');
+  if (key) {
+    try { return await askClient(userText, key); } catch { /* show proxy error */ }
+  }
+  throw proxyError ?? new Error('No Gemini API route configured');
 }
 
 // ── Audio API (primary voice path) ───────────────────────────────
@@ -129,7 +183,7 @@ async function askProxyAudio(audio: AudioPayload, signal: AbortSignal): Promise<
     body: JSON.stringify({ audio: audio.data, mimeType: audio.mimeType }),
     signal,
   });
-  if (!res.ok) throw new Error('proxy unavailable');
+  if (!res.ok) throw await readProxyError(res);
   const data = await res.json() as { reply?: string; transcript?: string };
   if (!data.reply) throw new Error('empty proxy reply');
   return { transcript: data.transcript || 'Voice message', reply: data.reply };
@@ -139,7 +193,7 @@ async function askClientAudio(audio: AudioPayload, apiKey: string): Promise<Audi
   const { GoogleGenAI } = await loadGenAI();
   const ai = new GoogleGenAI({ apiKey });
   const result = await ai.models.generateContent({
-    model: 'gemini-3.5-flash-lite',
+    model: GEMINI_MODEL,
     contents: [{
       role: 'user',
       parts: [
@@ -147,12 +201,7 @@ async function askClientAudio(audio: AudioPayload, apiKey: string): Promise<Audi
         { text: AUDIO_INSTRUCTION },
       ],
     }],
-    config: {
-      systemInstruction: SYSTEM_PROMPT,
-      maxOutputTokens: 300,
-      temperature: 0.7,
-      responseMimeType: 'application/json',
-    },
+    config: AUDIO_GENERATION_CONFIG,
   });
   return parseAudioReply(result.text || '');
 }
@@ -181,20 +230,9 @@ function pickMimeType(): string {
   return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || '';
 }
 
-/**
- * MediaRecorder often labels its output with an invalid combination such as
- * "audio/mp4;codecs=opus" (the bytes are actually WebM/Opus). Gemini rejects
- * that label, so normalise every recorder format to "audio/m4a", which Gemini
- * accepts for MP4/AAC (iOS) and WebM/Opus (Chrome) recordings alike.
- */
+/** Strip invalid codec parameters ("audio/mp4;codecs=opus") from a label. */
 function normalizeAudioMime(type: string): string {
-  const base = (type || '').split(';')[0].trim().toLowerCase();
-  if (base.startsWith('audio/mp4') || base.startsWith('audio/m4a') ||
-      base.startsWith('audio/webm') || base.startsWith('audio/ogg') ||
-      base.startsWith('audio/opus') || base.startsWith('audio/x-m4a')) {
-    return 'audio/m4a';
-  }
-  return base || 'audio/m4a';
+  return (type || '').split(';')[0].trim().toLowerCase() || 'audio/m4a';
 }
 
 function canRecordAudio(): boolean {
@@ -248,9 +286,10 @@ async function handleRecordedAudio(blob: Blob, callbacks: VoiceCallbacks, sessio
   void import('./robot-voice').then((m) => m.playEarcon('think')).catch(() => {});
 
   try {
+    const data = await blobToBase64(blob);
     const audio: AudioPayload = {
-      data: await blobToBase64(blob),
-      mimeType: normalizeAudioMime(blob.type || pickMimeType()),
+      data,
+      mimeType: detectAudioMimeFromBase64(data, normalizeAudioMime(blob.type || pickMimeType())),
     };
 
     const controller = new AbortController();
@@ -260,9 +299,9 @@ async function handleRecordedAudio(blob: Blob, callbacks: VoiceCallbacks, sessio
     let result: AudioResult;
     try {
       result = await askProxyAudio(audio, controller.signal);
-    } catch {
+    } catch (err) {
       const key = getClientApiKey();
-      if (!key) throw new Error('No Gemini API route configured');
+      if (!key) throw err; // keep the proxy's 404/429/500 explanation
       result = await askClientAudio(audio, key);
     } finally {
       clearTimeout(timeout);
@@ -272,11 +311,13 @@ async function handleRecordedAudio(blob: Blob, callbacks: VoiceCallbacks, sessio
     onTranscript(result.transcript);
     onResponse(result.reply);
     speakReply(result.reply, onStateChange);
-  } catch {
+  } catch (err) {
     if (audioSession !== session) return;
+    console.warn('[mascot-ai] voice request failed', err);
+    const message = friendlyError(err);
     onTranscript('Voice message');
-    onResponse(FALLBACK_REPLY);
-    speakReply(FALLBACK_REPLY, onStateChange);
+    onResponse(message);
+    speakReply(message, onStateChange);
   }
 }
 
@@ -317,7 +358,7 @@ function startRecordedVoiceChat(callbacks: VoiceCallbacks): void {
       audioFinishRequested = false;
       audioSession = null;
       cleanupAudioResources();
-      onError('Microphone is ready now. Hold me again to talk.');
+      onError('Microphone is ready now. Hold me again and speak, then let go.');
       onStateChange('idle');
       return;
     }
@@ -470,7 +511,12 @@ function startWebSpeechVoiceChat(callbacks: VoiceCallbacks): void {
     void import('./robot-voice').then(m => m.playEarcon('think')).catch(() => {});
     askGemini(transcript)
       .then((reply) => { onResponse(reply); speakReply(reply, onStateChange); })
-      .catch(() => { onResponse(FALLBACK_REPLY); speakReply(FALLBACK_REPLY, onStateChange); });
+      .catch((err) => {
+        console.warn('[mascot-ai] text request failed', err);
+        const message = friendlyError(err);
+        onResponse(message);
+        speakReply(message, onStateChange);
+      });
   };
 
   sr.onerror = (e: SpeechRecognitionErrorEvent) => {

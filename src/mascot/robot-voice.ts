@@ -21,6 +21,8 @@ let audioCtx: AudioContext | null = null;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let speaking = false;
 let speechUnlocked = false;
+/** Invalidated by stopRobotVoice() so a late reply can never speak over a new session. */
+let speechGeneration = 0;
 
 // ── Web Audio helpers (earcons only) ──────────────────────────────
 
@@ -153,8 +155,14 @@ export function speakRobot(text: string, callbacks: RobotSpeakCallbacks = {}): v
   }
 
   unlockSpeech();
+  const generation = ++speechGeneration;
 
   void getVoicesAsync().then((voices) => {
+    // A newer session cancelled this reply while we waited for voices.
+    if (generation !== speechGeneration) {
+      callbacks.onEnd?.();
+      return;
+    }
     // Cancel any previous reply, then speak at once — no timer between
     // cancel() and speak(), which can pause the queue on iOS.
     try { synth.cancel(); } catch { /* ignore */ }
@@ -178,18 +186,31 @@ export function speakRobot(text: string, callbacks: RobotSpeakCallbacks = {}): v
       if (finished) return;
       finished = true;
       if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+      // A stale utterance must not clear the state of a newer session.
+      if (generation !== speechGeneration) return;
       speaking = false;
       if (activeUtterance === utter) activeUtterance = null;
       callbacks.onEnd?.();
     };
 
+    // Some engines fire neither onend nor onerror (notably iOS after cancel).
+    // Always settle the UI, and keep extending the deadline while words arrive.
+    const armWatchdog = () => {
+      if (watchdog) clearTimeout(watchdog);
+      watchdog = setTimeout(finish, Math.max(8000, text.length * 90));
+    };
+
     utter.onstart = () => {
-      if (finished) return;
-      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+      if (finished || generation !== speechGeneration) return;
       speaking = true;
       callbacks.onStart?.();
+      armWatchdog();
     };
-    utter.onboundary = () => callbacks.onBoundary?.();
+    utter.onboundary = () => {
+      if (finished || generation !== speechGeneration) return;
+      callbacks.onBoundary?.();
+      armWatchdog();
+    };
     utter.onend = finish;
     utter.onerror = finish;
 
@@ -200,15 +221,14 @@ export function speakRobot(text: string, callbacks: RobotSpeakCallbacks = {}): v
       finish();
       return;
     }
-
-    // If the engine silently refuses to start, still return the UI to idle.
-    watchdog = setTimeout(() => {
-      if (!speaking && !synth.speaking && !synth.pending) finish();
-    }, 6000);
-  }).catch(() => callbacks.onEnd?.());
+    armWatchdog();
+  }).catch(() => {
+    if (generation === speechGeneration) callbacks.onEnd?.();
+  });
 }
 
 export function stopRobotVoice(): void {
+  speechGeneration++;
   if (typeof window !== 'undefined' && window.speechSynthesis) {
     window.speechSynthesis.cancel();
   }

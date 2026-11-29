@@ -57,3 +57,29 @@ no `/api` functions — and remember Vite embeds that value in the client JS.
 
 > Note: a purely static deploy (no Express proxy) needs `VITE_GEMINI_API_KEY` set
 > at build time. Be aware that Vite embeds `VITE_` variables in the client bundle.
+
+## Troubleshooting the mascot chat
+
+If the robot says "Something went wrong...", the chat request failed. The
+message shown in the chat bubble now contains the real reason (missing API key,
+429 rate limit, missing route, etc.) instead of hiding it behind a generic
+error. Check, in order:
+
+1. Open `https://<your-site>/api/health`. Expect `{"ok":true}`. A **404** means
+   the deployed build is older than `api/mascot-chat.ts` / `vercel.json` —
+   redeploy the latest commit.
+2. In Vercel → Project → Settings → Environment Variables, confirm
+   `GEMINI_API_KEY` exists for **Production**, then **Redeploy**. Vercel does
+   not apply new env vars to an existing deployment.
+3. Run the smoke test. It checks health, text chat, and audio chat:
+   ```sh
+   BASE_URL=https://<your-site> npm run smoke
+   ```
+   For local development, start `npm run server` first and use
+   `BASE_URL=http://localhost:3001 npm run smoke`.
+4. Check Vercel → Functions → `/api/mascot-chat` → Logs for the raw Gemini
+   error. The server logs the full error; the client only receives a short,
+   user-safe explanation.
+
+On iPhone, the microphone only works over HTTPS. A plain `http://192.168.x.x`
+address will show a mic permission error before any API call is made.
