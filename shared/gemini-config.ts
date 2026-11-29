@@ -10,9 +10,12 @@
  * and its thinking tokens count toward maxOutputTokens. gemini-3.5-flash-lite
  * already defaults to minimal thinking, so just leave enough output headroom
  * that a short answer is never truncated mid-sentence.
+ *
+ * The ".js" extension is required: this file is imported by the Vercel function,
+ * which runs as native ESM (see api/mascot-chat.ts).
  */
 
-import { SYSTEM_PROMPT } from './system-prompt';
+import { SYSTEM_PROMPT } from './system-prompt.js';
 
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 

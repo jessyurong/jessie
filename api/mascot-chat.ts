@@ -3,14 +3,20 @@
  * Vercel serverless function — JESSiE-BOT Gemini proxy.
  * Reads GEMINI_API_KEY from Vercel Environment Variables (server-side only).
  * The client calls POST /api/mascot-chat, so the key never reaches the browser.
+ *
+ * NOTE: keep the ".js" extension on every relative import below (even though the
+ * files on disk are .ts). package.json sets "type": "module" and tsconfig emits
+ * ESNext, so Vercel runs this file as native ESM. Node's ESM resolver refuses
+ * extensionless specifiers and the function dies at load time with
+ * FUNCTION_INVOCATION_FAILED before the handler can return a JSON error.
  */
 
-import { AUDIO_INSTRUCTION } from '../shared/system-prompt';
+import { AUDIO_INSTRUCTION } from '../shared/system-prompt.js';
 import {
   GEMINI_MODEL,
   AUDIO_GENERATION_CONFIG,
   TEXT_GENERATION_CONFIG,
-} from '../shared/gemini-config';
+} from '../shared/gemini-config.js';
 import {
   MAX_AUDIO_BASE64_CHARS,
   MAX_TEXT_CHARS,
@@ -20,7 +26,7 @@ import {
   describeGeminiError,
   getClientKey,
   isAudioFormatError,
-} from '../shared/api-guards';
+} from '../shared/api-guards.js';
 
 type AudioResult = { transcript: string; reply: string };
 
